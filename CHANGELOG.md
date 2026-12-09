@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- New generated artefact `latex/datenspec-referenz.tex`: the topic and field reference
+  as LaTeX tables (`xltabular`, `booktabs`) for the thesis appendix, with German
+  headings and the model descriptions unchanged. Checked by `codegen --check` and the
+  tests like every other generated file.
+- The README and LaTeX references share their rows (`datenspec.codegen.reference`);
+  the README output is unchanged.
+- Models, schemas and Pico constants: unchanged.
+
 ## 1.0.0
 
 More than one dark capture per cycle. A dark reference subtracts exactly only at the

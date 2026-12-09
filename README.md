@@ -14,6 +14,7 @@ Everything else is generated from them and checked in:
 | MicroPython constants | `pico/datenspec_const.py` | firmware (submodule or copy) |
 | AsyncAPI 3.0 | `asyncapi/asyncapi.yaml` | documentation, tooling |
 | Field and topic reference | this README | humans |
+| Field and topic reference as LaTeX | `latex/datenspec-referenz.tex` | thesis appendix |
 | Example records | `examples/valid`, `examples/invalid` | tests, firmware developers |
 
 ## Use
@@ -61,7 +62,9 @@ uv run pytest
 ```
 
 The first command regenerates every derived file, including the reference section of
-this README. `--check` only compares and exits with 1 if anything is stale; the tests do
+this README and its LaTeX version for the thesis appendix. The LaTeX file starts at
+`\section` level and needs `\usepackage{xltabular,booktabs}` and T1 font encoding;
+headings are German, descriptions stay as in the models. `--check` only compares and exits with 1 if anything is stale; the tests do
 the same, so a model change without regenerating fails. PyCharm run configurations for
 both are in `.run/`.
 

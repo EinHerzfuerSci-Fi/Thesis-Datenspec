@@ -11,7 +11,8 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator
 
-from datenspec.codegen import asyncapi, pico, readme, schemas
+from datenspec.codegen import asyncapi, latex, pico, readme, reference, schemas
+from datenspec.models import LAPTOP_KINDS, RECORD_KINDS
 from datenspec.topics import TOPICS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -139,3 +140,53 @@ def test_readme_reference_has_no_empty_description() -> None:
     rows = [r for r in block.splitlines() if r.startswith("| `")]
     empty = [r.split(" | ")[0] for r in rows if r.split(" | ")[4] == ""]
     assert not empty, f"add a description to: {empty}"
+
+
+def test_latex_reference_up_to_date() -> None:
+    path = REPO_ROOT / latex.OUTPUT
+    assert path.exists(), f"{latex.OUTPUT} missing; {REGENERATE}"
+    committed = path.read_text(encoding="utf-8")
+    assert committed == latex.render(), f"{latex.OUTPUT} is stale; {REGENERATE}"
+
+
+def _cells() -> list[str]:
+    texts = []
+    for row in reference.header_rows():
+        texts += [row.path, row.type, row.unit, row.description]
+    for kind in reference.kinds():
+        for table in kind.tables:
+            texts.append(table.description)
+            for row in table.rows:
+                texts += [row.path, row.type, row.unit, row.description]
+    return texts + [t.description for t in TOPICS] + [t.template for t in TOPICS]
+
+
+# Math and escapes the generator emits on purpose; anything left over is a raw character.
+_LATEX_OK = (
+    "\\_",
+    "\\$",
+    "\\#",
+    "\\%",
+    "\\&",
+    "$\\geq$",
+    "$\\leq$",
+    "$\\rightarrow$",
+    "$\\times$",
+    "$-$",
+)
+
+
+@pytest.mark.parametrize("text", _cells())
+def test_latex_escapes_every_cell(text: str) -> None:
+    # Unescaped characters would break the thesis build or print wrong glyphs.
+    out = latex.tex(text)
+    for ok in _LATEX_OK:
+        out = out.replace(ok, "")
+    for ch in '_^~`"|<>≥≤…→°µ\u00d7\u2212#%&$':
+        assert ch not in out, (ch, out)
+
+
+def test_latex_reference_covers_every_kind() -> None:
+    text = latex.render()
+    for kind in [*RECORD_KINDS, *LAPTOP_KINDS]:
+        assert rf"\label{{sec:ds-{kind}}}" in text

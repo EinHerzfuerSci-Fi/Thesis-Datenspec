@@ -9,14 +9,18 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import asyncapi, pico, readme, schemas
+from . import asyncapi, latex, pico, readme, schemas
 
 # Artefacts live in the repo, not in the installed package; resolve from this file so the
 # result does not depend on the working directory.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCHEMAS_DIR = REPO_ROOT / "schemas"
 # Single-file generators: repo-relative output path -> render function.
-SINGLE_FILES = {pico.OUTPUT: pico.render, asyncapi.OUTPUT: asyncapi.render}
+SINGLE_FILES = {
+    pico.OUTPUT: pico.render,
+    asyncapi.OUTPUT: asyncapi.render,
+    latex.OUTPUT: latex.render,
+}
 # Only a marked block of the README is generated; the rest is prose.
 README = REPO_ROOT / readme.OUTPUT
 
